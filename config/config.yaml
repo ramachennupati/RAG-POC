@@ -1,0 +1,95 @@
+# RAG-POC Configuration File
+
+# Application Settings
+app:
+  name: "RAG-POC"
+  version: "0.1.0"
+  debug: false
+  log_level: "INFO"
+
+# Embedding Configuration
+embeddings:
+  provider: "openai"  # openai, huggingface, cohere
+  model: "text-embedding-3-small"
+  dimensions: 1536
+  batch_size: 100
+
+# Vector Store Configuration
+vector_store:
+  provider: "chroma"  # chroma, faiss, pinecone, qdrant
+  collection_name: "rag_documents"
+  persist_directory: "./data/vectordb"
+
+  # Pinecone specific (if using Pinecone)
+  pinecone:
+    index_name: "rag-index"
+    environment: "us-east-1"
+
+  # Qdrant specific (if using Qdrant)
+  qdrant:
+    url: "http://localhost:6333"
+
+# LLM Configuration
+llm:
+  provider: "openai"  # openai, anthropic, local
+  model: "gpt-4o"
+  temperature: 0.7
+  max_tokens: 1000
+
+  # Local LLM settings (if using local)
+  local:
+    base_url: "http://localhost:11434"
+    model: "llama2"
+
+# Retrieval Configuration
+retrieval:
+  k: 5  # Number of documents to retrieve
+  similarity_threshold: 0.5
+  use_mmr: false
+  mmr_lambda: 0.5
+
+  # Reranking settings
+  reranking:
+    enabled: false
+    model: "cross-encoder/ms-marco-MiniLM-L-6-v2"
+    top_k: 50
+
+# Chunking Configuration
+chunking:
+  strategy: "recursive"  # fixed_size, recursive, sentence, semantic
+  chunk_size: 1000
+  chunk_overlap: 200
+
+# Guardrails Configuration
+guardrails:
+  enabled: true
+
+  input:
+    max_length: 10000
+    block_prompt_injection: true
+    block_jailbreak: true
+
+  output:
+    max_length: 50000
+    filter_pii: true
+    check_toxicity: true
+    check_hallucination: false
+
+  safety:
+    max_risk_level: "medium"  # low, medium, high, critical
+
+# Evaluation Configuration
+evaluation:
+  enabled: false
+  metrics:
+    - "faithfulness"
+    - "answer_relevancy"
+    - "context_relevancy"
+  use_llm_judge: false
+
+# API Configuration (if running as service)
+api:
+  host: "0.0.0.0"
+  port: 8000
+  cors_origins:
+    - "*"
